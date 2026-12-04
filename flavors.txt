@@ -1,0 +1,16 @@
+# One flavor per line:  Name | Description
+# The order here doesn't matter. The board sorts A to Z by itself.
+# Lines starting with # are ignored.
+
+Banana Cream Pie | Banana ice cream using fresh bananas with marshmallow ripple and sugar cookie gems
+Birthday Cake | Yellow cake batter ice cream with blue icing ripple and sprinkles
+Black Cherry | Black cherry ice cream with whole black cherries
+Blue Monster | Blue vanilla ice cream made with OREO® Cookies and CHIPS AHOY!® Cookies
+Blueberry Cobbler | Vanilla ice cream with blueberry ripple and sugar cookie gems
+Brownie Dough | Chocolate and vanilla ice cream layered with cookie dough and brownie pieces
+Butter Pecan | Butter pecan ice cream with whole roasted, buttered, & salted pecans
+Cheesecake Made with OREO® | Cheesecake ice cream made with OREO® Cookies, OREO® Cookie pieces and cheesecake chunks
+Chocoholic Chunk | Deep, dark chocolate ice cream with chocolate chips
+Chocolate | Chocolate ice cream
+Chocolate Chip | Vanilla ice cream with chocolate chips
+Chocolate Chip Cookie Dough | Vanilla ice cream with cookie dough pieces and chocolate chips
