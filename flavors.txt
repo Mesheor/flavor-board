@@ -1,6 +1,8 @@
 # One flavor per line:  Name | Description
-# The order here doesn't matter. The board sorts A to Z by itself.
-# Lines starting with # are ignored.
+# Above the --- line: the board sorts these A to Z by itself, so the order doesn't matter.
+# Below the --- line: special flavors. They stay in the order you type them and go at the end.
+# A flavor with nothing after the | just shows its name.
+# Lines starting with # are ignored so you can do this to remove a flavor from a TV without fully removing from here.
 
 Banana Cream Pie | Banana ice cream using fresh bananas with marshmallow ripple and sugar cookie gems
 Birthday Cake | Yellow cake batter ice cream with blue icing ripple and sprinkles
@@ -11,6 +13,44 @@ Brownie Dough | Chocolate and vanilla ice cream layered with cookie dough and br
 Butter Pecan | Butter pecan ice cream with whole roasted, buttered, & salted pecans
 Cheesecake Made with OREO® | Cheesecake ice cream made with OREO® Cookies, OREO® Cookie pieces and cheesecake chunks
 Chocoholic Chunk | Deep, dark chocolate ice cream with chocolate chips
-Chocolate | Chocolate ice cream
 Chocolate Chip | Vanilla ice cream with chocolate chips
 Chocolate Chip Cookie Dough | Vanilla ice cream with cookie dough pieces and chocolate chips
+Chocolate Peanut Butter Brownie | Chocolate ice cream with Reese's Peanut Butter® ripple and brownie chunks
+Cinnamon Graham Cracker | Brown sugar cinnamon ice cream with graham cracker ripple
+Coconut Caramel Delight | Coconut ice cream with caramel ripple, coconut caramel cookies, and coconut flakes
+Coffee Chocolate Chip | Coffee ice cream with chocolate chips
+Deep Dish Apple Pie | Apple flavored ice cream with applesauce ripple and cinnamon crunch pieces
+Eggnog | Eggnog ice cream
+Gingerbread Cookie | Gingerbread ice cream with gingersnap cookies
+Graham Central Station | Graham ice cream with graham cracker ripple and chocolate-covered crunchies
+Horchata | Sweet cream and cinnamon ice cream
+Knot Your Average Dough | Cookie dough flavored ice cream with salted pretzel ripple and cookie dough pieces
+Mint Chocolate Chip | Mint ice cream with chocolate chips
+Mint Made with OREO® | Mint ice cream with OREO® cookies
+Monkey Business | Banana cake batter ice cream using fresh bananas with caramel ripple and brownie pieces
+Mud Pie | Double coffee ice cream made with OREO® Cookies and chocolate ripple
+Ooohh...Dough! | Vanilla ice cream with OREO® cookies and cookie dough pieces
+Orange Dream Cream | Orange sherbet and vanilla ice cream mixed together
+Peanut Butter Parfait | Chocolate butter fudge ice cream with Reese's Peanut Butter® ripple
+Peppermint Bark | Peppermint ice cream with red and green peppermint pieces and chocolate chips
+Pistachio | Pistachio ice cream with pistachios
+Praline Pecan | Vanilla ice cream with candied pecans and butterscotch ripple
+Rocky Road | Chocolate ice cream with mini marshmallows and toasted almonds
+Salty Caramel Truffle | Salty caramel ice cream with chocolate truffles filled with salted caramel
+S'mores | Graham cracker ice cream with marshmallow ripple, chocolate chips, and mini marshmallows
+Soft Vanilla | Soft vanilla ice cream
+Spouse Like A House | Malted vanilla ice cream with Reese's Peanut Butter® ripple and chocolate-covered pretzels
+Strawberry | Strawberry ice cream using real strawberries
+Strawberry Cheesecake Chunk | Cheesecake ice cream with strawberry ripple and cheesecake chunks
+Taro | Taro root ice cream with a hint of ube
+Vanilla | Vanilla ice cream
+Vanilla Caramel Brownie | Vanilla ice cream with caramel ripple and brownie pieces
+Vanilla Made with OREO® | Vanilla ice cream with OREO® cookies
+Chocolate | Chocolate ice cream
+
+--- Special flavors that appear at the end. Stuff like sorbets, no sugar added, and non-dairy ---
+Pineapple Sherbet |
+Mango Sorbet |
+Mixed Berry Sorbet |
+Strawberry | No Sugar Added
+Non-Dairy Coffee Truffle | Non-Dairy

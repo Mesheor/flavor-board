@@ -1,150 +1,213 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flavor Board</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Roboto+Condensed:wght@400;700&display=swap">
-<style>
-  /* Board look: sky-blue background, white caption band, navy lettering */
-  :root {
-    --sky: #a5d3e3;
-    --ink: #2c3490;
-    --font-display: 'Bowlby One', 'Arial Black', Impact, sans-serif;
-    --font-board: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
-  #box { position: fixed; inset: 0; background: #000; overflow: hidden; }
-  .stage {
-    position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%;
-    width: 1920px; height: 1080px; display: grid;
-    grid-template-columns: repeat(6, 320px); grid-template-rows: 540px 540px;
-    background: var(--sky); color: var(--ink); font-family: var(--font-board);
-  }
-  .cell { display: grid; grid-template-rows: 400px 140px; min-width: 0; }
-  .shot { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; padding-top: 12px; }
-  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
-  .shot svg { display: block; height: 100%; width: auto; max-width: 100%; }
-  .cap { background: #fff; padding: 12px 16px 0; text-align: center; overflow: hidden; }
-  .cap h3 { margin: 0; font: 400 calc(31px * var(--fs, 1)) / .94 var(--font-display); text-transform: uppercase; text-wrap: balance; }
-  .cap p { margin: 6px 0 0; font: 400 calc(21px * var(--fs, 1)) / 1.2 var(--font-board); text-wrap: balance; }
-  .msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 240px; text-align: center; font: 400 48px/1.15 var(--font-display); text-transform: uppercase; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flavor Board</title>
+
+  <!-- Fonts from Google. If they don't load, the browser uses the backups listed below. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Roboto+Condensed&display=swap">
+
+  <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-<div id="box"></div>
-<script>
-(function () {
-  'use strict';
-  var PER = 12;
-  var tv = Math.max(1, parseInt(new URLSearchParams(location.search).get('tv') || '1', 10) || 1);
-  var REFRESH_MS = 2 * 60 * 1000;
-  var box = document.getElementById('box');
-  var lastText = null;
+  <div id="board"></div>
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-  function slug(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
-  function hue(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360; return h; }
+  <script>
+    // ---------- Settings ----------
+    const FLAVORS_PER_TV = 12;
 
-  function parse(text) {
-    var out = [];
-    text.split(/\r?\n/).forEach(function (line) {
-      line = line.trim();
-      if (!line || line.charAt(0) === '#') return;
-      var i = line.indexOf('|');
-      var name = (i < 0 ? line : line.slice(0, i)).trim();
-      var desc = i < 0 ? '' : line.slice(i + 1).trim();
-      if (name) out.push({ name: name, desc: desc });
-    });
-    out.sort(function (a, b) { return a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }); });
-    return out;
-  }
+    // Which TV is this? "?tv=2" at the end of the address means TV 2. Nothing means TV 1.
+    const params = new URLSearchParams(window.location.search);
+    const tvNumber = Number(params.get("tv")) || 1;
 
-  function cone(name) {
-    var h = hue(name);
-    return '<svg viewBox="0 0 160 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
-      '<polygon points="40,150 120,150 80,238" fill="#d9a85f"/>' +
-      '<path d="M52,170L108,170M62,190L98,190M72,210L88,210M58,152L88,228M80,152L96,226M102,152L74,228" stroke="#b9823a" stroke-width="2" fill="none"/>' +
-      '<circle cx="80" cy="132" r="42" fill="hsl(' + h + ' 55% 72%)"/>' +
-      '<circle cx="80" cy="88" r="40" fill="hsl(' + h + ' 58% 79%)"/>' +
-      '<circle cx="80" cy="46" r="34" fill="hsl(' + h + ' 60% 86%)"/></svg>';
-  }
+    const board = document.getElementById("board");
+    let lastFileText = null;   // what flavors.txt said last time, so we only redraw when it changes
 
-  function fitCaps() {
-    var caps = box.querySelectorAll('.cap');
-    for (var i = 0; i < caps.length; i++) {
-      var c = caps[i], s = 1;
-      c.style.setProperty('--fs', '1');
-      while (c.scrollHeight > c.clientHeight + 1 && s > 0.6) { s -= 0.04; c.style.setProperty('--fs', s.toFixed(2)); }
+
+    // ---------- Small helpers ----------
+
+    // Makes a flavor name safe to put inside HTML (so a name with & or " can't break the page)
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-  }
-  function fitStage() {
-    var st = box.firstElementChild;
-    if (!st) return;
-    var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    st.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
-  }
 
-  function draw(all) {
-    var items = all.slice((tv - 1) * PER, tv * PER);
-    var h = '<div class="stage">';
-    for (var i = 0; i < PER; i++) {
-      var f = items[i];
-      if (f) {
-        h += '<div class="cell"><div class="shot"><img alt="" src="photos/' + esc(slug(f.name)) + '.jpg" data-name="' + esc(f.name) + '"></div>' +
-          '<div class="cap"><h3>' + esc(f.name) + '</h3>' + (f.desc ? '<p>' + esc(f.desc) + '</p>' : '') + '</div></div>';
-      } else {
-        h += '<div class="cell"><div class="shot"></div><div class="cap"></div></div>';
+    // "Cheesecake Made with OREO®" becomes "cheesecake-made-with-oreo" (the photo's file name)
+    function photoFileName(flavorName) {
+      return flavorName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+
+
+    // ---------- Reading the flavor list ----------
+
+    // Turns the text of flavors.txt into a list of flavors, sorted A to Z.
+    // Each line looks like:  Name | Description
+    // Flavors above the "---" line are sorted A to Z.
+    // Flavors below the "---" line are special: they stay in the order typed and go at the end.
+    function readFlavors(fileText) {
+      const regularFlavors = [];
+      const specialFlavors = [];
+      let inSpecialSection = false;
+
+      for (const line of fileText.split("\n")) {
+        const cleanLine = line.trim();
+
+        // a line starting with --- means everything after it is special
+        if (cleanLine.startsWith("---")) {
+          inSpecialSection = true;
+          continue;
+        }
+
+        // skip empty lines and comment lines
+        if (cleanLine === "" || cleanLine.startsWith("#")) {
+          continue;
+        }
+
+        const pieces = cleanLine.split("|");
+        const name = pieces[0].trim();
+        const description = pieces.slice(1).join("|").trim();
+
+        if (name !== "") {
+          const flavor = { name: name, description: description };
+          if (inSpecialSection) {
+            specialFlavors.push(flavor);
+          } else {
+            regularFlavors.push(flavor);
+          }
+        }
+      }
+
+      regularFlavors.sort(function (a, b) {
+        return a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+      });
+
+      return regularFlavors.concat(specialFlavors);
+    }
+
+
+
+    // ---------- Drawing the board ----------
+
+    // Builds the HTML for one flavor
+    function makeCell(flavor) {
+      const name = escapeHtml(flavor.name);
+      const description = escapeHtml(flavor.description);
+
+      return `
+        <div class="cell">
+          <div class="photo">
+            <img src="photos/${photoFileName(flavor.name)}.jpg" alt="${name}">
+          </div>
+          <div class="caption">
+            <h3>${name}</h3>
+            <p>${description}</p>
+          </div>
+        </div>`;
+    }
+
+    // Draws this TV's 12 flavors on the screen
+    function showFlavors(allFlavors) {
+      // TV 1 gets flavors 1-12, TV 2 gets 13-24, and so on
+      const start = (tvNumber - 1) * FLAVORS_PER_TV;
+      const myFlavors = allFlavors.slice(start, start + FLAVORS_PER_TV);
+
+      let html = '<div class="stage">';
+      for (let i = 0; i < FLAVORS_PER_TV; i++) {
+        if (myFlavors[i]) {
+          html += makeCell(myFlavors[i]);
+        } else {
+          html += '<div class="cell"><div class="photo"></div><div class="caption"></div></div>';   // empty spot
+        }
+      }
+      html += "</div>";
+      board.innerHTML = html;
+
+      scaleToScreen();
+      shrinkLongText();
+    }
+
+    // Shows a message in the middle of the screen (used for errors)
+    function showMessage(text) {
+      board.innerHTML = '<div class="stage"><div class="message">' + escapeHtml(text) + "</div></div>";
+      scaleToScreen();
+    }
+
+    // Scales the 1920 x 1080 board so it fits whatever size the TV is
+    function scaleToScreen() {
+      const stage = board.firstElementChild;
+      if (!stage) {
+        return;
+      }
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      stage.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
+    }
+
+    // If a caption has too much text to fit, make its text a little smaller until it does
+    function shrinkLongText() {
+      for (const caption of board.querySelectorAll(".caption")) {
+        let size = 21;
+        caption.style.fontSize = size + "px";
+
+        while (caption.scrollHeight > caption.clientHeight && size > 13) {
+          size = size - 1;
+          caption.style.fontSize = size + "px";
+        }
       }
     }
-    h += '</div>';
-    box.innerHTML = h;
-    var imgs = box.querySelectorAll('img[data-name]');
-    for (var j = 0; j < imgs.length; j++) {
-      imgs[j].onerror = function () { this.parentNode.innerHTML = cone(this.getAttribute('data-name')); };
+
+
+    // ---------- Loading and refreshing ----------
+
+    // Reads flavors.txt and redraws the board if the file changed
+    function loadFlavors() {
+      // the "?t=" part stops the browser from showing an old saved copy
+      fetch("flavors.txt?t=" + Date.now(), { cache: "no-store" })
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("Could not read flavors.txt");
+          }
+          return response.text();
+        })
+        .then(function (fileText) {
+          if (fileText === lastFileText) {
+            return;   // nothing changed
+          }
+          lastFileText = fileText;
+          showFlavors(readFlavors(fileText));
+        })
+        .catch(function () {
+          if (lastFileText === null) {
+            showMessage("Could not load flavors.txt. Open this page from its web address, not by double-clicking the file.");
+          }
+        });
     }
-    fitStage();
-    fitCaps();
-  }
 
-  function showMessage(t) {
-    box.innerHTML = '<div class="stage"><div class="msg">' + esc(t) + '</div></div>';
-    fitStage();
-  }
+    // Asks the TV not to go to sleep (not every TV allows it)
+    function keepScreenOn() {
+      if ("wakeLock" in navigator) {
+        navigator.wakeLock.request("screen").catch(function () {});
+      }
+    }
 
-  function load() {
-    fetch('flavors.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.text();
-    }).then(function (text) {
-      if (text === lastText) return;
-      lastText = text;
-      draw(parse(text));
-    }).catch(function () {
-      if (lastText === null) showMessage('Could not load flavors.txt. Open this page from its web address, not by double-clicking the file.');
-    });
-  }
 
-  function keepAwake() {
-    try {
-      if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function () {});
-    } catch (e) {}
-  }
+    // ---------- Start ----------
+    window.addEventListener("resize", scaleToScreen);
+    document.addEventListener("visibilitychange", keepScreenOn);
+    if (document.fonts) {
+      document.fonts.ready.then(shrinkLongText);   // re-check text sizes once the fonts have loaded
+    }
 
-  window.addEventListener('resize', fitStage);
-  document.addEventListener('visibilitychange', keepAwake);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCaps);
-  keepAwake();
-  load();
-  setInterval(load, REFRESH_MS);
-})();
-</script>
+    keepScreenOn();
+    loadFlavors();
+  </script>
 </body>
 </html>
